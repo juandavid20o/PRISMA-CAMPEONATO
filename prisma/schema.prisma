@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Campeonato {
+  id        Int       @id @default(autoincrement())
+  nombre    String
+  anio      Int
+  equipos   Equipo[]
+  partidos  Partido[]
+}
+
+model Equipo {
+  id            Int       @id @default(autoincrement())
+  nombre        String
+  campeonatoId  Int
+  campeonato    Campeonato @relation(fields: [campeonatoId], references: [id])
+  jugadores     Jugador[]
+  local         Partido[] @relation("PartidoLocal")
+  visitante     Partido[] @relation("PartidoVisitante")
+}
+
+model Jugador {
+  id        Int    @id @default(autoincrement())
+  nombre    String
+  posicion  String?
+  edad      Int?
+  equipoId  Int
+  equipo    Equipo @relation(fields: [equipoId], references: [id])
+}
+
+model Partido {
+  id                Int       @id @default(autoincrement())
+  fecha             DateTime
+  marcadorLocal     Int?
+  marcadorVisitante Int?
+
+  campeonatoId      Int
+  campeonato        Campeonato @relation(fields: [campeonatoId], references: [id])
+
+  equipoLocalId     Int
+  equipoVisitanteId Int
+
+  equipoLocal       Equipo @relation("PartidoLocal", fields: [equipoLocalId], references: [id])
+  equipoVisitante   Equipo @relation("PartidoVisitante", fields: [equipoVisitanteId], references: [id])
+}
